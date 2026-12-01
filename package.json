@@ -1,0 +1,19 @@
+{
+  "name": "hyperfocus",
+  "version": "0.2.0",
+  "description": "Ein PDF. Sonst nichts. Fokus-Sperre für Lernsessions.",
+  "main": "src/main.js",
+  "author": "Mick Kohler",
+  "license": "MIT",
+  "productName": "Hyperfocus",
+  "scripts": {
+    "start": "electron .",
+    "icon": "node -e \"require('png-to-ico')('src/icon.png').then(b=>require('fs').writeFileSync('build/icon.ico',b))\"",
+    "package": "node package-win.js"
+  },
+  "devDependencies": {
+    "@electron/packager": "18.4.4",
+    "electron": "45.2.3",
+    "png-to-ico": "2.1.8"
+  }
+}
