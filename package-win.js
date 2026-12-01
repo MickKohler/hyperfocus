@@ -19,7 +19,7 @@ const { packager } = require('@electron/packager');
     ignore: [/^\/out(\/|$)/, /^\/helper(\/|$)/, /^\/build(\/|$)/, /^\/test(\/|$)/, /^\/README\.(txt|md)$/, /^\/LICENSE$/, /^\/package-win\.js$/, /^\/\.gitignore$/],
   });
   fs.copyFileSync(path.join(__dirname, 'README.txt'), path.join(appPath, 'README.txt'));
-  console.log('Fertig:', appPath);
+  console.log('Done:', appPath);
 })().catch((err) => {
   console.error(err);
   process.exit(1);
