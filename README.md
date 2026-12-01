@@ -8,12 +8,12 @@ the Windows key, Alt+F4 and similar shortcuts are blocked (that part is done by 
 If you really need out early, there's an emergency exit where you have to type a random 60-character
 code by hand. Ctrl+Alt+Del can't be blocked by any app, so that always works as a last resort.
 
-Since 0.2 there's a "KI" button that opens a browser panel next to the PDF. You can log into
+Since 0.2 there's an "AI" button that opens a browser panel next to the PDF. You can log into
 ChatGPT, Claude, Gemini, Copilot, Perplexity, DeepSeek or Mistral there and ask questions about
 the slides. The panel only allows those sites and their login pages, so it can't be used to browse
-anything else. "Folie kopieren" copies the current page as an image so you can paste it into the chat.
+anything else. "Copy page" copies the current page as an image so you can paste it into the chat.
 
-The UI is in German. Usage notes are in [LIESMICH.txt](LIESMICH.txt).
+Usage notes are in [README.txt](README.txt), which also ships with the app.
 
 ## Building
 

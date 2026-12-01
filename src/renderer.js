@@ -11,7 +11,7 @@
     for (const [key, el] of Object.entries(views)) el.hidden = key !== name;
   }
 
-  // ---------- Start ----------
+  // ---------- Setup ----------
 
   let chosen = null; // { path, name }
   let minutes = 50;
@@ -40,8 +40,8 @@
 
   function renderSetup() {
     drop.classList.toggle('chosen', Boolean(chosen));
-    $('dropTitle').textContent = chosen ? chosen.name : 'PDF wählen';
-    $('dropHint').textContent = chosen ? 'Klicken, um ein anderes PDF zu wählen' : 'Klicken oder Datei hierher ziehen';
+    $('dropTitle').textContent = chosen ? chosen.name : 'Choose a PDF';
+    $('dropHint').textContent = chosen ? 'Click to choose a different PDF' : 'Click or drop a file here';
 
     let preset = false;
     for (const b of chipButtons) {
@@ -54,9 +54,9 @@
 
     const valid = Boolean(chosen) && minutes >= 1 && minutes <= maxMinutes;
     startBtn.disabled = !valid || busy;
-    if (busy) startBtn.textContent = 'PDF wird geladen …';
-    else if (armed) startBtn.textContent = `Wirklich sperren für ${fmtDuration(minutes)}?`;
-    else startBtn.textContent = 'Session starten';
+    if (busy) startBtn.textContent = 'Loading PDF…';
+    else if (armed) startBtn.textContent = `Lock for ${fmtDuration(minutes)}? Click again`;
+    else startBtn.textContent = 'Start session';
   }
 
   function fmtDuration(min) {
@@ -71,8 +71,8 @@
       $('stats').textContent = '';
       return;
     }
-    const s = st.sessions === 1 ? '1 abgeschlossene Session' : `${st.sessions} abgeschlossene Sessions`;
-    $('stats').textContent = `Bisher: ${fmtDuration(st.minutes)} fokussiert · ${s}`;
+    const s = st.sessions === 1 ? '1 finished session' : `${st.sessions} finished sessions`;
+    $('stats').textContent = `So far: ${fmtDuration(st.minutes)} of focus · ${s}`;
   }
 
   async function initSetup() {
@@ -111,7 +111,7 @@
     if (!file) return;
     const p = api.pathForFile(file);
     if (!p || !/\.pdf$/i.test(p)) {
-      setError('Bitte eine PDF-Datei ablegen.');
+      setError('Please drop a PDF file.');
       return;
     }
     chosen = { path: p, name: file.name };
@@ -148,7 +148,7 @@
     setError('');
     renderSetup();
     try {
-      // Erst laden und prüfen, dann sperren – ein kaputtes PDF sperrt dich so nie ein.
+      // Load and check first, then lock, so a broken PDF never locks you in.
       const res = await api.openPdf(chosen.path);
       if (!res.ok) throw new Error(res.error);
       let doc;
@@ -161,8 +161,8 @@
           isEvalSupported: false,
         }).promise;
       } catch (err) {
-        if (err && err.name === 'PasswordException') throw new Error('Passwortgeschützte PDFs werden nicht unterstützt.');
-        throw new Error('Das PDF konnte nicht geöffnet werden.');
+        if (err && err.name === 'PasswordException') throw new Error('Password-protected PDFs are not supported.');
+        throw new Error("The PDF couldn't be opened.");
       }
       const started = await api.startSession({ pdfPath: chosen.path, minutes });
       if (!started.ok) {
@@ -220,7 +220,7 @@
       saveTimer = setTimeout(() => api.savePage(e.pageNumber), 600);
     });
     eventBus.on('scalechanging', (e) => {
-      $('zoomLabel').textContent = `${Math.round(e.scale * 100)} %`;
+      $('zoomLabel').textContent = `${Math.round(e.scale * 100)}%`;
     });
     eventBus.on('updatefindmatchescount', (e) => renderMatches(e.matchesCount));
     eventBus.on('updatefindcontrolstate', (e) => renderMatches(e.matchesCount, e.state === 1));
@@ -260,7 +260,7 @@
     clearInterval(statusTimer);
     statusTimer = null;
     closeExit();
-    // Aufräumen darf den Abschluss-Bildschirm nie verhindern.
+    // Cleanup must never keep the end screen from showing.
     try {
       if (viewer) {
         viewer.setDocument(null);
@@ -295,10 +295,10 @@
     lastRemaining = st.remainingMs;
     renderClock(st.remainingMs, st.totalMs);
     $('kbDot').classList.toggle('on', st.keyblock);
-    $('kbDot').title = st.keyblock ? 'Tastensperre aktiv' : 'Tastensperre nicht aktiv';
+    $('kbDot').title = st.keyblock ? 'Key lock active' : 'Key lock not active';
   }
 
-  // Seite
+  // Page
   pageInput.addEventListener('change', () => {
     if (!viewer || !pdfDoc) return;
     const n = Math.min(pdfDoc.numPages, Math.max(1, Math.round(Number(pageInput.value)) || 1));
@@ -315,7 +315,7 @@
     if (!viewer || !pdfDoc) return;
     viewer.currentScale = Math.min(5, Math.max(0.25, viewer.currentScale * factor));
   }
-  // Wechselt zwischen „ganze Breite" und der Standardansicht.
+  // Toggles between page width and the default view.
   function zoomFit() {
     if (!viewer || !pdfDoc) return;
     viewer.currentScaleValue = viewer.currentScaleValue === 'page-width' ? 'auto' : 'page-width';
@@ -333,13 +333,13 @@
     { passive: false }
   );
 
-  // Dunkle Seiten
+  // Dark pages
   $('nightBtn').addEventListener('click', () => {
     const on = container.classList.toggle('night');
     $('nightBtn').classList.toggle('active', on);
   });
 
-  // Suche
+  // Search
   function find(type, previous) {
     if (!eventBus) return;
     eventBus.dispatch('find', {
@@ -389,7 +389,7 @@
     }
   });
 
-  // ---------- KI-Browser ----------
+  // ---------- AI browser ----------
 
   const reader = views.reader;
   const chatPanel = $('chatPanel');
@@ -398,7 +398,7 @@
   const chatBtn = $('chatBtn');
   const CHAT_MIN = 340;
   let chatOpen = false;
-  let chatLoaded = null; // id der geladenen KI
+  let chatLoaded = null; // id of the loaded AI site
   let chatSites = [];
   let chatWidth = 0;
   let toastTimer = null;
@@ -474,7 +474,7 @@
       const res = await api.chatSites();
       chatSites = res.sites;
       renderChatSites();
-      // Zuletzt benutzte KI gleich öffnen.
+      // Open the last used AI right away.
       if (res.last && chatSites.some((s) => s.id === res.last)) openSite(res.last);
     }
   }
@@ -483,7 +483,7 @@
   $('chatBack').addEventListener('click', () => api.chatNav('back'));
   $('chatReload').addEventListener('click', () => api.chatNav('reload'));
 
-  // Position/Größe des Browserfensters folgt immer dem Platzhalter.
+  // The browser view always follows the placeholder's position and size.
   new ResizeObserver(sendChatBounds).observe(chatSlot);
   window.addEventListener('resize', () => {
     if (!chatOpen) return;
@@ -491,7 +491,7 @@
     sendChatBounds();
   });
 
-  // Breite per Ziehen. Das Browserfenster ist dabei kurz versteckt, sonst schluckt es die Maus.
+  // Drag to resize. The browser view is hidden meanwhile, otherwise it swallows the mouse.
   chatGrip.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     chatGrip.setPointerCapture(e.pointerId);
@@ -515,7 +515,7 @@
   chatGrip.addEventListener('pointerup', endDrag);
   chatGrip.addEventListener('pointercancel', endDrag);
 
-  // PDF passt sich der neuen Breite an.
+  // Re-fit the PDF to the new width.
   new ResizeObserver(() => {
     if (!viewer || !pdfDoc) return;
     const v = viewer.currentScaleValue;
@@ -533,7 +533,7 @@
     }, 3500);
   }
 
-  // Aktuelle Seite als Bild in die Zwischenablage.
+  // Copy the current page to the clipboard as an image.
   $('copySlide').addEventListener('click', async () => {
     if (!viewer || !pdfDoc) return;
     const n = viewer.currentPageNumber;
@@ -550,9 +550,9 @@
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       await page.render({ canvasContext: ctx, viewport: vp }).promise;
       const ok = await api.copyImage(canvas.toDataURL('image/png'));
-      toast(ok ? `Seite ${n} kopiert. Im Chat mit Strg+V einfügen.` : 'Kopieren hat nicht geklappt.');
+      toast(ok ? `Page ${n} copied. Paste it into the chat with Ctrl+V.` : "Copying didn't work.");
     } catch {
-      toast('Kopieren hat nicht geklappt.');
+      toast("Copying didn't work.");
     }
   });
 
@@ -567,7 +567,7 @@
     $('toast').hidden = true;
   }
 
-  // ---------- Notausgang ----------
+  // ---------- Emergency exit ----------
 
   const exitModal = $('exitModal');
   const exitInput = $('exitInput');
@@ -599,7 +599,7 @@
     exitInput.value = '';
     $('exitRemaining').textContent = fmtClock(lastRemaining);
     renderExit();
-    api.chatShow(false); // sonst läge der KI-Browser über dem Dialog
+    api.chatShow(false); // otherwise the AI panel would cover the dialog
     exitModal.hidden = false;
     exitInput.focus();
   }
@@ -631,20 +631,20 @@
     if (!ok) renderExit();
   });
 
-  // ---------- Ende ----------
+  // ---------- End ----------
 
   api.onEnded((d) => {
     closeReader();
     resetChat();
     if (d.reason === 'done') {
-      $('doneTitle').textContent = 'Geschafft.';
-      $('doneText').textContent = `${fmtDuration(d.minutes)} fokussiert an „${d.name}“.`;
+      $('doneTitle').textContent = 'Done.';
+      $('doneText').textContent = `${fmtDuration(d.minutes)} of focus on "${d.name}".`;
     } else if (d.reason === 'abort') {
-      $('doneTitle').textContent = 'Abgebrochen.';
-      $('doneText').textContent = `${fmtDuration(d.minutes)} von ${fmtDuration(d.planned)} an „${d.name}“.`;
+      $('doneTitle').textContent = 'Stopped early.';
+      $('doneText').textContent = `${fmtDuration(d.minutes)} of ${fmtDuration(d.planned)} on "${d.name}".`;
     } else {
-      $('doneTitle').textContent = 'Session beendet.';
-      $('doneText').textContent = 'Es gab einen Fehler, die Sperre wurde aufgehoben.';
+      $('doneTitle').textContent = 'Session ended.';
+      $('doneText').textContent = 'Something went wrong, so the lock was released.';
     }
     show('done');
     $('againBtn').focus();

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self'">
@@ -9,41 +9,41 @@
 </head>
 <body>
 
-<!-- Start -->
+<!-- Setup -->
 <main id="setup" class="view center">
   <div class="setup-card">
     <h1>Hyperfocus</h1>
-    <p class="tagline">Ein PDF. Sonst nichts.</p>
+    <p class="tagline">One PDF. Nothing else.</p>
 
     <section>
       <h2>PDF</h2>
       <button id="drop" class="drop" type="button">
-        <span id="dropTitle" class="drop-title">PDF wählen</span>
-        <span id="dropHint" class="drop-hint">Klicken oder Datei hierher ziehen</span>
+        <span id="dropTitle" class="drop-title">Choose a PDF</span>
+        <span id="dropHint" class="drop-hint">Click or drop a file here</span>
       </button>
     </section>
 
     <section>
-      <h2>Dauer</h2>
+      <h2>Duration</h2>
       <div class="chips" id="chips">
         <button type="button" data-min="25">25 min</button>
         <button type="button" data-min="50">50 min</button>
         <button type="button" data-min="90">90 min</button>
         <button type="button" data-min="120">2 h</button>
         <label class="custom">
-          <input id="customMin" type="number" min="1" max="480" step="1" inputmode="numeric" aria-label="Eigene Dauer in Minuten">
+          <input id="customMin" type="number" min="1" max="480" step="1" inputmode="numeric" aria-label="Custom duration in minutes">
           <span>min</span>
         </label>
       </div>
     </section>
 
-    <button id="startBtn" class="primary" type="button" disabled>Session starten</button>
+    <button id="startBtn" class="primary" type="button" disabled>Start session</button>
     <p id="setupError" class="error" hidden></p>
 
     <p class="fineprint">
-      Während der Session läuft die App im Vollbild. Alt+Tab, Windows-Taste und Alt+F4 sind gesperrt.
-      Ende per Timer oder über den Notausgang (60 Zeichen abtippen).
-      Strg+Alt+Entf funktioniert immer.
+      During a session the app runs fullscreen. Alt+Tab, the Windows key and Alt+F4 are blocked.
+      It ends when the timer runs out, or through the emergency exit (type 60 characters).
+      Ctrl+Alt+Del always works.
     </p>
     <p id="stats" class="stats"></p>
   </div>
@@ -53,35 +53,35 @@
 <main id="reader" class="view" hidden>
   <header class="bar">
     <div class="bar-left">
-      <span id="kbDot" class="dot" title="Tastensperre"></span>
+      <span id="kbDot" class="dot" title="Key lock"></span>
       <span id="docName" class="doc-name"></span>
     </div>
 
     <div class="bar-tools">
       <div class="group">
-        <input id="pageInput" class="page-input" type="number" min="1" aria-label="Seite">
+        <input id="pageInput" class="page-input" type="number" min="1" aria-label="Page">
         <span class="muted">/ <span id="pageCount">–</span></span>
       </div>
       <div class="group">
-        <button id="zoomOut" type="button" class="tool" title="Verkleinern (Strg −)">−</button>
-        <button id="zoomFit" type="button" class="tool zoom-label" title="Breite anpassen / Standard (Strg 0)"><span id="zoomLabel">100 %</span></button>
-        <button id="zoomIn" type="button" class="tool" title="Vergrößern (Strg +)">+</button>
+        <button id="zoomOut" type="button" class="tool" title="Zoom out (Ctrl −)">−</button>
+        <button id="zoomFit" type="button" class="tool zoom-label" title="Fit width / default (Ctrl 0)"><span id="zoomLabel">100%</span></button>
+        <button id="zoomIn" type="button" class="tool" title="Zoom in (Ctrl +)">+</button>
       </div>
       <div class="group">
-        <button id="nightBtn" type="button" class="tool text" title="Seiten dunkel anzeigen">Dunkel</button>
+        <button id="nightBtn" type="button" class="tool text" title="Show pages in dark mode">Dark</button>
       </div>
       <div class="group search">
-        <input id="searchInput" type="search" placeholder="Suchen (Strg+F)" aria-label="Im PDF suchen">
+        <input id="searchInput" type="search" placeholder="Search (Ctrl+F)" aria-label="Search the PDF">
         <span id="searchCount" class="muted"></span>
       </div>
       <div class="group">
-        <button id="chatBtn" type="button" class="tool text" title="KI-Chat neben dem PDF ein-/ausblenden">KI</button>
+        <button id="chatBtn" type="button" class="tool text" title="Show or hide the AI chat next to the PDF">AI</button>
       </div>
     </div>
 
     <div class="bar-right">
       <span id="remaining" class="remaining">–</span>
-      <button id="exitBtn" type="button" class="exit-link">Notausgang</button>
+      <button id="exitBtn" type="button" class="exit-link">Emergency exit</button>
     </div>
     <div class="progress"><i id="progressFill"></i></div>
   </header>
@@ -91,46 +91,46 @@
   </div>
 
   <aside id="chatPanel" class="chat" hidden>
-    <div id="chatGrip" class="chat-grip" title="Breite ändern"></div>
+    <div id="chatGrip" class="chat-grip" title="Drag to resize"></div>
     <div class="chat-bar">
-      <div id="chatSites" class="chat-sites" role="tablist" aria-label="KI wählen"></div>
+      <div id="chatSites" class="chat-sites" role="tablist" aria-label="Choose an AI"></div>
       <div class="chat-actions">
-        <button id="copySlide" type="button" class="tool text" title="Aktuelle Seite als Bild kopieren, im Chat mit Strg+V einfügen">Folie kopieren</button>
-        <button id="chatBack" type="button" class="tool" title="Zurück">‹</button>
-        <button id="chatReload" type="button" class="tool" title="Neu laden">↻</button>
+        <button id="copySlide" type="button" class="tool text" title="Copy the current page as an image, paste it into the chat with Ctrl+V">Copy page</button>
+        <button id="chatBack" type="button" class="tool" title="Back">‹</button>
+        <button id="chatReload" type="button" class="tool" title="Reload">↻</button>
       </div>
     </div>
     <div id="chatSlot" class="chat-slot">
-      <p id="chatHint" class="chat-hint">Wähle oben eine KI. Beim ersten Mal einloggen, danach bleibst du angemeldet.</p>
+      <p id="chatHint" class="chat-hint">Pick an AI above. Log in once and you'll stay logged in.</p>
     </div>
   </aside>
   <div id="toast" class="toast" role="status" hidden></div>
 </main>
 
-<!-- Ende -->
+<!-- End -->
 <main id="done" class="view center" hidden>
   <div class="done-card">
-    <h1 id="doneTitle">Geschafft.</h1>
+    <h1 id="doneTitle">Done.</h1>
     <p id="doneText" class="done-text"></p>
     <div class="done-actions">
       <button id="againBtn" class="primary" type="button">Neue Session</button>
-      <button id="quitBtn" class="ghost" type="button">Beenden</button>
+      <button id="quitBtn" class="ghost" type="button">Quit</button>
     </div>
   </div>
 </main>
 
-<!-- Notausgang -->
+<!-- Emergency exit -->
 <div id="exitModal" class="modal" hidden>
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="exitTitle">
-    <h2 id="exitTitle">Notausgang</h2>
-    <p class="muted">Noch <strong id="exitRemaining"></strong> bis zum Ende. Wenn du wirklich abbrechen willst, tippe diesen Code ab:</p>
-    <div id="exitCode" class="code" aria-label="Code zum Abtippen"></div>
-    <textarea id="exitInput" rows="3" spellcheck="false" autocomplete="off" autocapitalize="characters" placeholder="Code hier eintippen"></textarea>
+    <h2 id="exitTitle">Emergency exit</h2>
+    <p class="muted"><strong id="exitRemaining"></strong> left. If you really want to quit, type this code:</p>
+    <div id="exitCode" class="code" aria-label="Code to type"></div>
+    <textarea id="exitInput" rows="3" spellcheck="false" autocomplete="off" autocapitalize="characters" placeholder="Type the code here"></textarea>
     <div class="modal-foot">
       <span id="exitProgress" class="muted">0 / 60</span>
       <div class="modal-actions">
-        <button id="exitConfirm" class="danger" type="button" disabled>Session abbrechen</button>
-        <button id="exitCancel" class="primary" type="button">Zurück zum PDF</button>
+        <button id="exitConfirm" class="danger" type="button" disabled>End session</button>
+        <button id="exitCancel" class="primary" type="button">Back to the PDF</button>
       </div>
     </div>
   </div>

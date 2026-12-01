@@ -1,7 +1,7 @@
 {
   "name": "hyperfocus",
   "version": "0.2.0",
-  "description": "Ein PDF. Sonst nichts. Fokus-Sperre für Lernsessions.",
+  "description": "One PDF. Nothing else. Locks the screen to a PDF while you study.",
   "main": "src/main.js",
   "author": "Mick Kohler",
   "license": "MIT",

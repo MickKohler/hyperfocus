@@ -37,7 +37,7 @@ button:disabled { cursor: default; }
 .view { position: fixed; inset: 0; }
 .view.center { display: grid; place-items: center; overflow: auto; padding: 32px; }
 
-/* ---------- Start ---------- */
+/* ---------- Setup ---------- */
 
 .setup-card { width: min(520px, 100%); }
 
@@ -209,7 +209,7 @@ h2 {
 #viewerContainer::-webkit-scrollbar-thumb { background: #2c313a; border-radius: 6px; border: 3px solid var(--bg); }
 #viewerContainer::-webkit-scrollbar-thumb:hover { background: #454b57; }
 
-/* ---------- KI-Browser ---------- */
+/* ---------- AI browser ---------- */
 
 #reader { --chat-w: 0px; }
 #reader.chat-open #viewerContainer { right: var(--chat-w); }
@@ -264,7 +264,7 @@ h2 {
 .chat-slot { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; padding: 24px; }
 .chat-hint { margin: 0; max-width: 280px; text-align: center; color: var(--muted); font-size: 14px; }
 
-/* Während des Ziehens darf der Mauszeiger nicht im Browserfenster hängen bleiben. */
+/* While dragging, the pointer must not get stuck in the browser view. */
 body.resizing { cursor: col-resize; }
 body.resizing #viewerContainer { pointer-events: none; }
 
@@ -283,13 +283,13 @@ body.resizing #viewerContainer { pointer-events: none; }
   white-space: nowrap;
 }
 
-/* ---------- Ende ---------- */
+/* ---------- End ---------- */
 
 .done-card { width: min(520px, 100%); }
 .done-text { margin: 16px 0 36px; font-size: 18px; color: var(--muted); overflow-wrap: anywhere; }
 .done-actions { display: flex; gap: 10px; }
 
-/* ---------- Notausgang ---------- */
+/* ---------- Emergency exit ---------- */
 
 .modal {
   position: fixed;

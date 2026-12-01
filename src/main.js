@@ -22,7 +22,7 @@ const { spawn } = require('node:child_process');
 const { performance } = require('node:perf_hooks');
 
 const SRC = __dirname;
-// Testmodus (nur aus dem Quellcode heraus, nie im fertigen Paket): keine Vollbild-Sperre.
+// Test mode (only when running from source, never in the packaged app): no fullscreen lock.
 const DEV_TEST = !app.isPackaged && process.env.HF_TEST === '1';
 
 const MAX_MINUTES = 480;
@@ -55,9 +55,9 @@ let sleepBlockId = null;
 let sess = null; // { pdfPath, name, totalMs, startedAt, exitCode }
 let state = {};
 
-// ---------- KI-Browser ----------
-// Ein eingebettetes Browserfenster neben dem PDF. Erlaubt sind nur KI-Chats und ihre Login-Seiten,
-// damit daraus kein Schlupfloch ins restliche Internet wird.
+// ---------- AI browser ----------
+// An embedded browser next to the PDF. Only AI chats and their login pages are allowed,
+// so it can't be used as a way out to the rest of the internet.
 
 const CHAT_SITES = [
   { id: 'chatgpt', label: 'ChatGPT', url: 'https://chatgpt.com/' },
@@ -69,7 +69,7 @@ const CHAT_SITES = [
   { id: 'mistral', label: 'Mistral', url: 'https://chat.mistral.ai/' },
 ];
 
-// Domains (inkl. Subdomains), auf die das KI-Fenster navigieren darf.
+// Domains (including subdomains) the AI panel may navigate to.
 const CHAT_HOSTS = [
   'chatgpt.com', 'openai.com',
   'claude.ai', 'claude.com', 'anthropic.com',
@@ -102,7 +102,7 @@ function chatAllowed(url) {
   return CHAT_HOSTS.some((h) => host === h || host.endsWith('.' + h));
 }
 
-// Erlaubt Navigationen nur auf KI-/Login-Seiten. Gilt für das Seitenfenster und Login-Popups.
+// Only allow navigation to AI/login pages. Applies to the side panel and to login popups.
 function guardChatContents(wc) {
   wc.on('will-navigate', (e, legacyUrl) => {
     const url = (e && e.url) || legacyUrl;
@@ -110,7 +110,7 @@ function guardChatContents(wc) {
   });
   wc.setWindowOpenHandler(({ url }) => {
     if (!chatAllowed(url)) return { action: 'deny' };
-    // Login per Popup (z. B. "Mit Google anmelden") muss gehen.
+    // Popup logins (e.g. "Sign in with Google") have to work.
     return {
       action: 'allow',
       overrideBrowserWindowOptions: {
@@ -170,7 +170,7 @@ function ensureChatView() {
   chatView.setBackgroundColor('#ffffff');
   const wc = chatView.webContents;
   const ses = wc.session;
-  // Normale Chrome-Kennung, sonst verweigern manche Logins (Google) eingebettete Browser.
+  // Plain Chrome user agent, otherwise some logins (Google) refuse embedded browsers.
   const ua = app.userAgentFallback.replace(/\s*Electron\/\S+/i, '').replace(/\s*hyperfocus\/\S+/i, '');
   ses.setUserAgent(ua);
   wc.setUserAgent(ua);
@@ -203,7 +203,7 @@ function hideChat() {
   applyChat();
 }
 
-// ---------- gespeicherter Zustand ----------
+// ---------- saved state ----------
 
 const statePath = () => path.join(app.getPath('userData'), 'state.json');
 
@@ -222,29 +222,29 @@ function saveState() {
   try {
     fs.writeFileSync(statePath(), JSON.stringify(state));
   } catch {
-    /* Speichern ist nice-to-have */
+    /* saving is nice-to-have */
   }
 }
 
-// ---------- PDF-Prüfung ----------
+// ---------- PDF check ----------
 
 async function readPdf(pdfPath) {
   if (typeof pdfPath !== 'string' || path.extname(pdfPath).toLowerCase() !== '.pdf') {
-    return { ok: false, error: 'Bitte eine PDF-Datei wählen.' };
+    return { ok: false, error: 'Please choose a PDF file.' };
   }
   let data;
   try {
     data = await fs.promises.readFile(pdfPath);
   } catch {
-    return { ok: false, error: 'Die Datei konnte nicht gelesen werden.' };
+    return { ok: false, error: "The file couldn't be read." };
   }
   if (!data.subarray(0, 1024).includes('%PDF-')) {
-    return { ok: false, error: 'Das ist keine gültige PDF-Datei.' };
+    return { ok: false, error: "That's not a valid PDF file." };
   }
   return { ok: true, data, name: path.basename(pdfPath) };
 }
 
-// ---------- Sperre ----------
+// ---------- Lock ----------
 
 function mainDisplay() {
   return screen.getDisplayMatching(win.getBounds());
@@ -257,7 +257,7 @@ function closeBlockers() {
   blockers = [];
 }
 
-// Schwarze Fenster auf allen weiteren Monitoren.
+// Black windows on all other monitors.
 function openBlockers() {
   closeBlockers();
   if (DEV_TEST) return;
@@ -298,7 +298,7 @@ function startHelper() {
     });
     child.on('exit', () => {
       if (helper === child) helper = null;
-      // Falls der Blocker während der Session stirbt: ein paar Mal neu starten.
+      // If the key blocker dies during a session, restart it a few times.
       if (sess && helperRestarts < 3) {
         helperRestarts += 1;
         setTimeout(() => sess && startHelper(), 1000);
@@ -327,7 +327,7 @@ function enforce() {
   if (!win.isVisible()) win.show();
   if (!win.isKiosk()) win.setKiosk(true);
   win.setAlwaysOnTop(true, 'screen-saver');
-  // Ein offenes Login-Popup des KI-Fensters darf den Fokus behalten.
+  // An open login popup from the AI panel is allowed to keep focus.
   if (!win.isFocused() && !chatPopupFocused()) {
     win.moveTop();
     win.focus();
@@ -423,7 +423,7 @@ function registerIpc() {
   ipcMain.handle('pdf:pick', async () => {
     if (sess) return null;
     const res = await dialog.showOpenDialog(win, {
-      title: 'PDF für die Session wählen',
+      title: 'Choose a PDF for this session',
       properties: ['openFile'],
       filters: [{ name: 'PDF', extensions: ['pdf'] }],
     });
@@ -432,22 +432,22 @@ function registerIpc() {
   });
 
   ipcMain.handle('pdf:open', async (_e, pdfPath) => {
-    // Während einer Session kann kein anderes PDF geladen werden.
-    if (sess) return { ok: false, error: 'Es läuft bereits eine Session.' };
+    // No other PDF can be loaded while a session is running.
+    if (sess) return { ok: false, error: 'A session is already running.' };
     const res = await readPdf(pdfPath);
     if (!res.ok) return res;
     return { ok: true, name: res.name, data: res.data, page: state.pages[pdfPath] || 1 };
   });
 
   ipcMain.handle('session:start', (_e, args) => {
-    if (sess) return { ok: false, error: 'Es läuft bereits eine Session.' };
+    if (sess) return { ok: false, error: 'A session is already running.' };
     const pdfPath = args && args.pdfPath;
     const minutes = Math.round(Number(args && args.minutes));
     if (typeof pdfPath !== 'string' || !fs.existsSync(pdfPath)) {
-      return { ok: false, error: 'PDF nicht gefunden.' };
+      return { ok: false, error: 'PDF not found.' };
     }
     if (!(minutes >= 1 && minutes <= MAX_MINUTES)) {
-      return { ok: false, error: `Dauer muss zwischen 1 und ${MAX_MINUTES} Minuten liegen.` };
+      return { ok: false, error: `Duration must be between 1 and ${MAX_MINUTES} minutes.` };
     }
     sess = {
       pdfPath,
@@ -496,7 +496,7 @@ function registerIpc() {
     return true;
   });
 
-  // ---------- KI-Browser ----------
+  // ---------- AI browser ----------
 
   ipcMain.handle('chat:sites', () => ({
     sites: CHAT_SITES.map(({ id, label }) => ({ id, label })),
@@ -516,7 +516,7 @@ function registerIpc() {
     return true;
   });
 
-  // Sichtbar machen/verstecken (z. B. solange der Notausgang offen ist), ohne neu zu laden.
+  // Show/hide (e.g. while the exit dialog is open) without reloading.
   ipcMain.on('chat:show', (_e, on) => {
     chatShown = Boolean(on) && Boolean(chatView);
     if (!chatShown) closeChatPopups();
@@ -537,7 +537,7 @@ function registerIpc() {
     else if (what === 'reload') wc.reload();
   });
 
-  // Folie als Bild in die Zwischenablage, zum Einfügen im Chat.
+  // Put the current page on the clipboard as an image, to paste into the chat.
   ipcMain.handle('chat:copyImage', async (_e, dataUrl) => {
     const prefix = 'data:image/png;base64,';
     if (typeof dataUrl !== 'string' || !dataUrl.startsWith(prefix)) return false;
@@ -547,7 +547,7 @@ function registerIpc() {
       await clipboard.write([new ClipboardItem({ 'image/png': new Blob([png], { type: 'image/png' }) })]);
       return true;
     } catch {
-      // Ältere Schnittstelle als Ausweichweg.
+      // Fall back to the older API.
       if (typeof clipboard.writeImage !== 'function') return false;
       clipboard.writeImage(nativeImage.createFromBuffer(png));
       return true;
@@ -559,7 +559,7 @@ function registerIpc() {
   });
 }
 
-// ---------- Fenster ----------
+// ---------- Window ----------
 
 function createWindow() {
   win = new BrowserWindow({
@@ -586,7 +586,7 @@ function createWindow() {
   wc.on('will-navigate', (e) => e.preventDefault());
   wc.session.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
 
-  // Schließen, Minimieren und Fokusverlust laufen während der Session ins Leere.
+  // Closing, minimizing and losing focus do nothing during a session.
   win.on('close', (e) => {
     if (sess) e.preventDefault();
   });
@@ -594,7 +594,7 @@ function createWindow() {
   win.on('blur', () => setTimeout(enforce, 50));
   win.on('leave-full-screen', () => enforce());
 
-  // Sicherheitsnetz: Stürzt die Oberfläche ab, wird die Sperre sofort aufgehoben.
+  // Safety net: if the UI crashes, the lock is released immediately.
   wc.on('render-process-gone', () => {
     if (sess) endSession('error');
     if (!win.isDestroyed()) wc.reload();
