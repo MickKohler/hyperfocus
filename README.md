@@ -1,31 +1,36 @@
 # Hyperfocus
 
-**Ein PDF. Sonst nichts.** Eine Windows-App für konzentriertes Lernen: Sie sperrt den Bildschirm für eine
-feste Zeit auf ein einziges PDF.
+A small Windows app I use for studying. You pick a PDF and a duration, and until the timer runs out
+the screen shows that PDF and nothing else.
 
-- Vollbild, immer im Vordergrund, weitere Monitore werden abgedunkelt
-- Alt+Tab, Windows-Taste, Alt+F4 & Co. sind gesperrt (über `helper/keyblock.exe`)
-- Ende per Timer oder über den Notausgang (60 zufällige Zeichen abtippen, Einfügen geht nicht)
-- Suche, Zoom, dunkle Seiten, zuletzt gelesene Seite wird gemerkt
-- **KI-Chat (ab 0.2):** Browserbereich neben dem PDF, in dem du dich bei ChatGPT, Claude, Gemini, Copilot,
-  Perplexity, DeepSeek oder Mistral einloggst. Nur diese Seiten (und ihre Logins) sind erreichbar.
-  „Folie kopieren“ legt die aktuelle Seite als Bild in die Zwischenablage.
+During a session the window is fullscreen and stays on top, other monitors go dark, and Alt+Tab,
+the Windows key, Alt+F4 and similar shortcuts are blocked (that part is done by `helper/keyblock.exe`).
+If you really need out early, there's an emergency exit where you have to type a random 60-character
+code by hand. Ctrl+Alt+Del can't be blocked by any app, so that always works as a last resort.
 
-Strg+Alt+Entf lässt sich von keiner App sperren und bleibt immer der Ausweg. Details in [LIESMICH.txt](LIESMICH.txt).
+Since 0.2 there's a "KI" button that opens a browser panel next to the PDF. You can log into
+ChatGPT, Claude, Gemini, Copilot, Perplexity, DeepSeek or Mistral there and ask questions about
+the slides. The panel only allows those sites and their login pages, so it can't be used to browse
+anything else. "Folie kopieren" copies the current page as an image so you can paste it into the chat.
 
-## Entwickeln
+The UI is in German. Usage notes are in [LIESMICH.txt](LIESMICH.txt).
+
+## Building
 
 ```
 npm install
-npm run icon      # einmalig: build/icon.ico aus src/icon.png
-npm run package   # baut out/Hyperfocus-win32-x64
+npm run icon
+npm run package
 ```
 
-Achtung: `npm start` startet die App mit echter Sperre. Ohne Sperre testen: Umgebungsvariable `HF_TEST=1`
-setzen (zusammen mit `HF_HARNESS`, einem Testskript).
+The app ends up in `out/Hyperfocus-win32-x64`.
 
-Gebaut mit Electron und [PDF.js](https://mozilla.github.io/pdf.js/) (Apache-2.0, siehe `src/vendor/pdfjs/LICENSE`).
+Careful with `npm start`: it runs the app with the real lock. To test without it, set `HF_TEST=1`
+together with `HF_HARNESS` pointing to a test script.
 
-## Lizenz
+Built with Electron and [PDF.js](https://mozilla.github.io/pdf.js/) (Apache-2.0, see
+`src/vendor/pdfjs/LICENSE`).
+
+## License
 
 MIT
